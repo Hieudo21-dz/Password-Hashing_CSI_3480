@@ -1,6 +1,5 @@
-// Frontend logic are strength metrics, entropy calculation, and API calls
-// with Mock testing fallback
-// This is just a mock test to see if it work, will write after backend done
+// The frontend logic handles strength metrics, entropy calculation,
+// and backend API calls.
 
 const input = document.getElementById("password");
 const bar = document.getElementById("meter-bar");
@@ -14,6 +13,7 @@ function analyze(pw) {
   const digit = /[0-9]/.test(pw);
   const symbol = /[^a-zA-Z0-9]/.test(pw);
 
+  // Entropy estimate = length * log2(size of character pool)
   let pool = 0;
   if (lower) pool += 26;
   if (upper) pool += 26;
@@ -33,11 +33,11 @@ function update() {
   document.getElementById("m-symbol").textContent = check(m.symbol);
   document.getElementById("m-entropy").textContent = m.entropy;
 
-  let label = "Very weak", color = "#ef4444";
-  if (m.entropy >= 80) { label = "Very strong"; color = "#10b981"; }
+  let label = "Very weak", color = "#ef4444"; // red
+  if (m.entropy >= 80) { label = "Very strong"; color = "#10b981"; } // neon green
   else if (m.entropy >= 60) { label = "Strong"; color = "#34d399"; }
-  else if (m.entropy >= 40) { label = "Fair"; color = "#fbbf24"; }
-  else if (m.entropy >= 28) { label = "Weak"; color = "#f97316"; }
+  else if (m.entropy >= 40) { label = "Fair"; color = "#fbbf24"; } // yellow
+  else if (m.entropy >= 28) { label = "Weak"; color = "#f97316"; } // orange
 
   bar.style.width = Math.min(100, (m.entropy / 100) * 100) + "%";
   bar.style.background = color;
@@ -46,47 +46,33 @@ function update() {
 
 input.addEventListener("input", update);
 
-// Generate Button calls API, falls back to local Mock Generator if backend is absent
 document.getElementById("generateBtn").addEventListener("click", async () => {
   try {
     const res = await fetch("/api/generate?length=16");
-    if (!res.ok) throw new Error("Backend endpoint missing");
     const data = await res.json();
     input.value = data.password;
+    update();
   } catch (err) {
-    console.warn("Backend not ready. Running Mock Generator fallback.");
-    const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!@#$%^&*()";
-    let mockPw = "";
-    for (let i = 0; i < 16; i++) {
-      mockPw += chars.charAt(Math.floor(Math.random() * chars.length));
-    }
-    input.value = mockPw;
+    console.error("Failed to generate password:", err);
   }
-  update();
 });
 
-// Hash Button Calls API, falls back to local Mock Hashes if backend is absent
 document.getElementById("hashBtn").addEventListener("click", async () => {
   if (!input.value) return;
-
   try {
     const res = await fetch("/api/hash", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ password: input.value }),
     });
-    if (!res.ok) throw new Error("Backend endpoint missing");
     const data = await res.json();
-    document.getElementById("sha-salt").textContent = data.sha256.salt;
-    document.getElementById("sha-hash").textContent = data.sha256.hash;
-    document.getElementById("bc-hash").textContent = data.bcrypt.hash;
-  } catch (err) {
-    console.warn("Backend not ready. Running Mock Hashing fallback.");
-    // Simulate realistic hash strings for UI demonstration testing
-    document.getElementById("sha-salt").textContent = "9a7f3c1d0b2e8a4f";
-    document.getElementById("sha-hash").textContent = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855";
-    document.getElementById("bc-hash").textContent = "$2b$12$eImiTXuWVxfM37uY4JANjOL.5FD11b02H6Bf.B7g.2N1Y7Z6K4e2O";
-  }
 
-  document.getElementById("resultsCard").hidden = false;
+    const [salt, digest] = (data.sha256 || "").split("$");
+    document.getElementById("sha-salt").textContent = salt || "";
+    document.getElementById("sha-hash").textContent = digest || data.sha256 || "";
+    document.getElementById("bc-hash").textContent = data.bcrypt || "";
+    document.getElementById("resultsCard").hidden = false;
+  } catch (err) {
+    console.error("Failed to fetch hashes:", err);
+  }
 });

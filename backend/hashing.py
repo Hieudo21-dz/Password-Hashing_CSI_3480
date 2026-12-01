@@ -1,4 +1,6 @@
 import bcrypt
+import hashlib
+import secrets
 
 def hash_bcrypt(password: str) -> str:
     # Convert string to bytes, generate salt, and hash
@@ -12,6 +14,11 @@ def verify_bcrypt(plain_password: str, hashed_password: str) -> bool:
         plain_password.encode('utf-8'), 
         hashed_password.encode('utf-8')
     )
-    
+
+def hash_sha256(password: str) -> str:
+    salt = secrets.token_hex(16)
+    digest = hashlib.sha256((salt + password).encode("utf-8")).hexdigest()
+    return f"{salt}${digest}"
+
 stored_hash = hash_bcrypt("my_secret_password")
 print(f"Stored hash: {stored_hash}")
