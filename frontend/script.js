@@ -1,5 +1,5 @@
 // The frontend logic handles strength metrics, entropy calculation,
-// and backend API calls.
+// and backend API calls
 
 const input = document.getElementById("password");
 const bar = document.getElementById("meter-bar");
