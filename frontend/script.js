@@ -1,5 +1,5 @@
 // The frontend logic handles strength metrics, entropy calculation,
-// and backend API calls.
+// and backend API calls
 
 const input = document.getElementById("password");
 const bar = document.getElementById("meter-bar");
@@ -33,11 +33,11 @@ function update() {
   document.getElementById("m-symbol").textContent = check(m.symbol);
   document.getElementById("m-entropy").textContent = m.entropy;
 
-  let label = "Very weak", color = "#ef4444"; // red
-  if (m.entropy >= 80) { label = "Very strong"; color = "#10b981"; } // neon green
+  let label = "Very weak", color = "#ef4444";
+  if (m.entropy >= 80) { label = "Very strong"; color = "#10b981"; }
   else if (m.entropy >= 60) { label = "Strong"; color = "#34d399"; }
-  else if (m.entropy >= 40) { label = "Fair"; color = "#fbbf24"; } // yellow
-  else if (m.entropy >= 28) { label = "Weak"; color = "#f97316"; } // orange
+  else if (m.entropy >= 40) { label = "Fair"; color = "#fbbf24"; }
+  else if (m.entropy >= 28) { label = "Weak"; color = "#f97316"; }
 
   bar.style.width = Math.min(100, (m.entropy / 100) * 100) + "%";
   bar.style.background = color;
